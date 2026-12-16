@@ -25,11 +25,11 @@ interface Store {
 function impl(): Store {
   if (process.env.REDIS_URL) return redisStore;
 
-  if (process.env.DATABASE_URL || process.env.POSTGRES_URL) return postgresStore;
+  if (postgresStore.databaseUrl()) return postgresStore;
 
   if (process.env.VERCEL) {
     throw new Error(
-      "DATABASE_URL belum diset. Di Vercel, hubungkan database Postgres (Vercel Postgres/Neon/Supabase) atau set REDIS_URL.",
+      "Connection string database belum diset. Di Vercel, hubungkan Postgres (DATABASE_URL/POSTGRES_URL) atau set REDIS_URL.",
     );
   }
 

@@ -114,7 +114,7 @@ Panduan AI disalin dari repo bot. Bila `prompt.md` bot diperbarui, salin ulang k
 Vercel tidak punya filesystem permanen, jadi blueprint disimpan di **Postgres** (`DATABASE_URL`) atau **Redis** (`REDIS_URL`). Pilih salah satu; jika keduanya kosong, file JSON dipakai (lokal). Penyimpanan dipilih otomatis: `REDIS_URL` > `DATABASE_URL`/`POSTGRES_URL` > file JSON.
 
 1. Import repo ini di Vercel.
-2. Tambahkan database Postgres dari Marketplace (Vercel Postgres / Neon / Supabase), lalu pastikan env `DATABASE_URL` (atau `POSTGRES_URL`) tersedia di project. Tabel `blueprints` dibuat otomatis saat pertama dipakai.
+2. Tambahkan database Postgres dari Marketplace (Vercel Postgres / Neon / Supabase), lalu pastikan connection string tersedia di project. Yang dikenali otomatis: `DATABASE_URL`, `POSTGRES_URL`, `DATABASE_URL_POSTGRES_URL`, `DATABASE_URL_POSTGRES_PRISMA_URL`, `DATABASE_URL_POSTGRES_URL_NON_POOLING` (integrasi Supabase di Vercel memakai nama berawalan `DATABASE_URL_`). Tabel `blueprints` dibuat otomatis saat pertama dipakai.
    - Atau tambahkan Redis via Marketplace (mis. Upstash) dan set `REDIS_URL` (mis. string koneksi TCP seperti `rediss://default:<token>@<host>:6379`).
 3. Isi environment variables di Vercel:
 

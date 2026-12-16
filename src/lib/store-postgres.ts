@@ -5,15 +5,34 @@ import type { BlueprintRecord, BuildInfo, UpdatePatch } from "./store-types";
 
 /* ────────────────────────────────────────────────────────────────────
  * Penyimpanan Postgres untuk deploy (Vercel / Neon / Supabase / dll).
- * Aktif otomatis bila DATABASE_URL (atau POSTGRES_URL) diatur.
+ * Aktif otomatis bila ada connection string Postgres di environment.
  * ──────────────────────────────────────────────────────────────────── */
+
+/**
+ * Connection string Postgres dari nama env yang biasa dipasang integrasi:
+ * - DATABASE_URL / POSTGRES_URL (umum, Neon, Vercel Postgres)
+ * - DATABASE_URL_POSTGRES_URL / ..._PRISMA_URL (Supabase di Vercel dengan prefix)
+ * - versi NON_POOLING sebagai cadangan
+ * Pooler dipakai lebih dulu (lebih aman untuk serverless).
+ */
+export function databaseUrl(): string | undefined {
+  return (
+    process.env.DATABASE_URL ??
+    process.env.POSTGRES_URL ??
+    process.env.DATABASE_URL_POSTGRES_URL ??
+    process.env.DATABASE_URL_POSTGRES_PRISMA_URL ??
+    process.env.POSTGRES_PRISMA_URL ??
+    process.env.DATABASE_URL_POSTGRES_URL_NON_POOLING ??
+    process.env.POSTGRES_URL_NON_POOLING
+  );
+}
 
 let client: ReturnType<typeof postgres> | null = null;
 
 function db(): ReturnType<typeof postgres> {
   if (!client) {
-    const url = process.env.DATABASE_URL ?? process.env.POSTGRES_URL;
-    if (!url) throw new Error("DATABASE_URL belum diatur.");
+    const url = databaseUrl();
+    if (!url) throw new Error("Connection string Postgres belum diatur (DATABASE_URL).");
     client = postgres(url, {
       // Aman untuk connection pooler (Neon/PgBouncer) dan serverless.
       prepare: false,
