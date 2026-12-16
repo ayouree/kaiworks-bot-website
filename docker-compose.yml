@@ -1,0 +1,24 @@
+services:
+  web:
+    build: .
+    image: kaiworks-blueprint-studio
+    ports:
+      # host:container. Bot API memakai 3000 di host, jadi web di 3001.
+      - "3001:3000"
+    environment:
+      BOT_API_URL: ${BOT_API_URL:-http://host.docker.internal:3000}
+      BOT_API_TOKEN: ${BOT_API_TOKEN:-}
+      AI_BASE_URL: ${AI_BASE_URL:-https://router.bangunweb.com/v1}
+      AI_API_KEY: ${AI_API_KEY:-}
+      AI_MODEL: ${AI_MODEL:-bw-swift}
+      APP_USERNAME: ${APP_USERNAME:-kaiworks}
+      APP_PASSWORD: ${APP_PASSWORD:-}
+    extra_hosts:
+      # Agar host.docker.internal bisa dipakai di Linux juga.
+      - "host.docker.internal:host-gateway"
+    volumes:
+      - blueprint-data:/app/data
+    restart: unless-stopped
+
+volumes:
+  blueprint-data:

@@ -1,0 +1,125 @@
+@import "tailwindcss";
+
+@theme {
+  /* Ramp netral "ink" (malam / teknis), dari referensi tokens.unslop */
+  --color-ink-950: #07080d;
+  --color-ink-900: #0b0d14;
+  --color-ink-850: #11141c;
+  --color-ink-800: #161a24;
+  --color-ink-700: #1a1e28;
+  --color-ink-600: #242936;
+  --color-ink-500: #343a48;
+  --color-ink-400: #7a8296;
+  --color-ink-300: #a3a9b8;
+  --color-ink-100: #eef0f5;
+
+  --color-blurple: #5865f2;
+  --color-blurple-strong: #4752c4;
+
+  /* Palet pratinjau Discord */
+  --color-dc-darkest: #1e1f22;
+  --color-dc-darker: #2b2d31;
+  --color-dc-dark: #313338;
+  --color-dc-card: #383a40;
+  --color-dc-text: #dbdee1;
+  --color-dc-muted: #949ba4;
+  --color-dc-green: #23a55a;
+  --color-dc-red: #f23f43;
+  --color-dc-yellow: #f0b232;
+
+  --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, "Cascadia Code", Consolas, monospace;
+
+  --radius-card: 12px;
+  --radius-panel: 16px;
+
+  --ease-out-soft: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+html {
+  color-scheme: dark;
+}
+
+body {
+  background-color: var(--color-ink-900);
+  color: var(--color-ink-100);
+  font-family: var(--font-sans);
+}
+
+::selection {
+  background: color-mix(in oklab, var(--color-blurple) 45%, transparent);
+}
+
+* {
+  scrollbar-width: thin;
+  scrollbar-color: #2a2f3c transparent;
+}
+*::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+*::-webkit-scrollbar-thumb {
+  background: #2a2f3c;
+  border-radius: 999px;
+}
+*::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+details > summary {
+  list-style: none;
+}
+details > summary::-webkit-details-marker {
+  display: none;
+}
+
+/* Satu entrance untuk konten utama */
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+.animate-rise {
+  animation: rise 420ms var(--ease-out-soft) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-rise {
+    animation: none;
+  }
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* Tanda registrasi sudut ala kertas gambar teknik */
+.registration-marks {
+  position: relative;
+}
+.registration-marks::before,
+.registration-marks::after {
+  content: "";
+  position: absolute;
+  width: 10px;
+  height: 10px;
+  border-color: color-mix(in oklab, var(--color-ink-400) 55%, transparent);
+  border-style: solid;
+  pointer-events: none;
+}
+.registration-marks::before {
+  top: 6px;
+  left: 6px;
+  border-width: 1px 0 0 1px;
+}
+.registration-marks::after {
+  right: 6px;
+  bottom: 6px;
+  border-width: 0 1px 1px 0;
+}
