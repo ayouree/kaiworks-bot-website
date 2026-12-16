@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { cn } from "@/lib/utils";
 
-export type BotHealth = { state: "checking" | "online" | "offline"; url?: string; service?: string };
+export type BotHealth = { state: "checking" | "online" | "offline"; service?: string };
 
 /** Hook cek koneksi ke Express API bot lewat proxy /api/bot/health. */
 export function useBotHealth() {
@@ -13,12 +13,8 @@ export function useBotHealth() {
     setHealth({ state: "checking" });
     try {
       const res = await fetch("/api/bot/health", { cache: "no-store" });
-      const data = (await res.json()) as { online?: boolean; url?: string; service?: string };
-      setHealth(
-        data.online
-          ? { state: "online", url: data.url, service: data.service }
-          : { state: "offline", url: data.url },
-      );
+      const data = (await res.json()) as { online?: boolean; service?: string };
+      setHealth(data.online ? { state: "online", service: data.service } : { state: "offline" });
     } catch {
       setHealth({ state: "offline" });
     }
@@ -41,8 +37,7 @@ export function BotHealthBadge({ health }: { health: BotHealth }) {
   return (
     <span className="inline-flex min-w-0 items-center gap-2 font-mono text-[11px] text-ink-300">
       <span className={cn("h-1.5 w-1.5 shrink-0 rounded-full", map.dot)} />
-      <span className="shrink-0">{map.text}</span>
-      {health.url && <code className="truncate text-ink-400">{health.url}</code>}
+      <span className="truncate">{map.text}</span>
     </span>
   );
 }

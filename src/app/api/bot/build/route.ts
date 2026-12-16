@@ -47,7 +47,7 @@ export async function POST(req: Request) {
     return Response.json(
       {
         success: false,
-        error: `Tidak bisa menghubungi API bot di ${base}. Pastikan bot API berjalan (npm start di repo bot) dan BOT_API_URL benar.`,
+        error: "Tidak bisa menghubungi API bot. Pastikan bot API berjalan dan alamat API (BOT_API_URL) sudah benar.",
       },
       { status: 502 },
     );

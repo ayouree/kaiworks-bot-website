@@ -11,15 +11,14 @@ export async function GET() {
       headers: botAuthHeaders(),
       signal: AbortSignal.timeout(4000),
     });
-    if (!res.ok) return Response.json({ online: false, url, status: res.status });
+    if (!res.ok) return Response.json({ online: false, status: res.status });
     const data = (await res.json().catch(() => null)) as { service?: string; status?: string } | null;
     return Response.json({
       online: true,
-      url,
       service: data?.service ?? "KaiWorks API",
       status: data?.status ?? "online",
     });
   } catch {
-    return Response.json({ online: false, url });
+    return Response.json({ online: false });
   }
 }
