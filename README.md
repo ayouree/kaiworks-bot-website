@@ -13,6 +13,7 @@ Dibuat dengan Next.js 15 (App Router), TypeScript, Tailwind CSS 4, dan zod.
 - **Kirim ke bot**: memanggil `POST /api/build` milik bot → dapat `buildCode` → jalankan `/setup <kode>` di Discord.
 - **Template siap pakai**: gaming, belajar, startup, kreator, komunitas umum.
 - Catatan build code terakhir tersimpan di dashboard.
+- **Penyimpanan fleksibel**: file JSON (lokal), Postgres (`DATABASE_URL`), atau Redis (`REDIS_URL`).
 
 ## Menjalankan
 
@@ -32,6 +33,8 @@ Salin `.env.example` menjadi `.env.local`, lalu isi:
 | `APP_USERNAME` | tidak | Username Basic Auth. Default `kaiworks`.                                    |
 | `APP_PASSWORD` | tidak | Jika diisi, seluruh website meminta HTTP Basic Auth (disarankan saat publik). |
 | `DATA_DIR`    | tidak | Lokasi penyimpanan JSON. Default `./data`.                                   |
+| `DATABASE_URL` | tidak | Connection string Postgres. Jika diisi, penyimpanan memakai Postgres.      |
+| `REDIS_URL`   | tidak | Connection string Redis (mis. `redis://127.0.0.1:6379`). Jika diisi, penyimpanan memakai Redis. |
 
 Jalankan API bot dari repo `kaiworks-bot-discord`, lalu:
 
@@ -95,7 +98,10 @@ src/app/api/bot/health/           Cek koneksi API bot
 src/components/                   Editor, pratinjau Discord, dashboard
 src/lib/blueprint.ts              Skema, normalisasi, validasi format bot
 src/lib/templates.ts              Template blueprint
-src/lib/store.ts                  Penyimpanan JSON lokal (data/)
+src/lib/store.ts                  Pemilih penyimpanan (file/PostgreSQL/Redis)
+src/lib/store-file.ts             Penyimpanan file JSON (default, lokal)
+src/lib/store-postgres.ts         Penyimpanan Postgres (aktif bila `DATABASE_URL` diisi)
+src/lib/store-redis.ts            Penyimpanan Redis (aktif bila `REDIS_URL` diisi)
 src/middleware.ts                 Proteksi opsional HTTP Basic Auth
 ```
 
@@ -105,15 +111,16 @@ Panduan AI disalin dari repo bot. Bila `prompt.md` bot diperbarui, salin ulang k
 
 ### Vercel
 
-Vercel tidak punya filesystem permanen, jadi blueprint disimpan di **Postgres** (`DATABASE_URL`). Penyimpanan JSON tetap dipakai otomatis saat `DATABASE_URL` kosong (lokal).
+Vercel tidak punya filesystem permanen, jadi blueprint disimpan di **Postgres** (`DATABASE_URL`) atau **Redis** (`REDIS_URL`). Pilih salah satu; jika keduanya kosong, file JSON dipakai (lokal). Penyimpanan dipilih otomatis: `REDIS_URL` > `DATABASE_URL`/`POSTGRES_URL` > file JSON.
 
 1. Import repo ini di Vercel.
 2. Tambahkan database Postgres dari Marketplace (Vercel Postgres / Neon / Supabase), lalu pastikan env `DATABASE_URL` (atau `POSTGRES_URL`) tersedia di project. Tabel `blueprints` dibuat otomatis saat pertama dipakai.
+   - Atau tambahkan Redis via Marketplace (mis. Upstash) dan set `REDIS_URL` (mis. string koneksi TCP seperti `rediss://default:<token>@<host>:6379`).
 3. Isi environment variables di Vercel:
 
    | Variabel | Nilai |
    | --- | --- |
-   | `DATABASE_URL` | connection string Postgres (biasanya terisi otomatis) |
+   | `DATABASE_URL` atau `REDIS_URL` | connection string Postgres / Redis (sesuatu yang harus diisi) |
    | `BOT_API_URL` | alamat API bot yang **bisa dijangkau dari internet** |
    | `BOT_API_TOKEN` | sama dengan `API_AUTH_TOKEN` di `.env` bot |
    | `AI_BASE_URL`, `AI_API_KEY`, `AI_MODEL` | konfigurasi AI |
@@ -160,6 +167,6 @@ Pastikan folder `data/` dapat ditulis (tanpa `DATABASE_URL`) dan folder `prompts
 
 ## Catatan produksi
 
-- Penyimpanan: Postgres bila `DATABASE_URL` diatur, selain itu file JSON di `data/` (di-gitignore).
+- Penyimpanan: Redis bila `REDIS_URL` diatur, lalu Postgres bila `DATABASE_URL` diatur, selain itu file JSON di `data/` (di-gitignore).
 - API bot memakai autentikasi shared secret (`Authorization: Bearer <API_AUTH_TOKEN>`) yang dikirim dari sisi server website. Website sendiri tanpa login kecuali `APP_PASSWORD` diisi.
 - `.env`, `.env.local`, dan token bot berisi rahasia dan tidak boleh di-commit.

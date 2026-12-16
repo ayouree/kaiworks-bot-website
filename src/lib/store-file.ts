@@ -35,7 +35,7 @@ async function writeJson(file: string, value: unknown): Promise<void> {
   await fs.rename(tmp, file);
 }
 
-function normalizeRecord(raw: unknown): BlueprintRecord | null {
+export function normalizeRecord(raw: unknown): BlueprintRecord | null {
   if (!raw || typeof raw !== "object") return null;
   const r = raw as Record<string, unknown>;
   if (typeof r.id !== "string") return null;
