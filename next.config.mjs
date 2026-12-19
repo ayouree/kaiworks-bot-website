@@ -1,4 +1,6 @@
-/** @type {import('next').NextConfig} */
+import createNextIntlPlugin from "next-intl/plugin";
+
+/** @type {import("next").NextConfig} */
 const nextConfig = {
   // Panduan AI dibaca dari disk saat runtime; pastikan ikut terbawa saat deploy.
   outputFileTracingIncludes: {
@@ -6,4 +8,6 @@ const nextConfig = {
   },
 };
 
-export default nextConfig;
+const withNextIntl = createNextIntlPlugin("./src/i18n/request.ts");
+
+export default withNextIntl(nextConfig);

@@ -1,0 +1,39 @@
+{
+  "common": {
+    "loading": "Memuat...",
+    "error": "Terjadi kesalahan.",
+    "retry": "Coba lagi"
+  },
+  "nav": {
+    "dashboard": "Dashboard",
+    "overview": "Overview",
+    "blueprint": "Blueprint Studio",
+    "logout": "Keluar"
+  },
+  "dashboard": {
+    "title": "Server kamu",
+    "subtitle": "Pilih server untuk mulai mengatur KaiWorks.",
+    "manage": "Kelola",
+    "invite": "Undang bot",
+    "empty": "Kamu belum punya server yang bisa dikelola.",
+    "noBot": "Bot belum ada di server ini.",
+    "sessionExpired": "Sesi Discord sudah kedaluwarsa.",
+    "sessionMissing": "Sesi Discord tidak ditemukan. Login ulang.",
+    "relogin": "Login ulang"
+  },
+  "overview": {
+    "subtitle": "Ringkasan server kamu.",
+    "apiDown": "Tidak bisa menghubungi bot saat ini.",
+    "retry": "Coba lagi",
+    "member": "Member",
+    "channels": "Channel",
+    "roles": "Role",
+    "categories": "Category"
+  },
+  "login": {
+    "title": "Masuk ke KaiWorks",
+    "subtitle": "Login dengan Discord untuk mengatur bot di server yang kamu kelola.",
+    "expired": "Sesi Discord sudah kedaluwarsa. Login ulang untuk melanjutkan.",
+    "button": "Login with Discord"
+  }
+}
