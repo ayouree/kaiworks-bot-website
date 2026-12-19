@@ -3,10 +3,14 @@ import Discord from "next-auth/providers/discord";
 import {toPublicSession} from "@/lib/session";
 
 export const {handlers, signIn, signOut, auth} = NextAuth({
+  secret: process.env.AUTH_SECRET,
   providers: [
     Discord({
       clientId: process.env.DISCORD_CLIENT_ID,
       clientSecret: process.env.DISCORD_CLIENT_SECRET,
+      // Discord mengirim `iss=https://discord.com` pada callback.
+      // Tanpa ini Auth.js memvalidasi ke issuer default-nya sendiri.
+      issuer: "https://discord.com",
       authorization: {params: {scope: "identify guilds"}},
     }),
   ],
