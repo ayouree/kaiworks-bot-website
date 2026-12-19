@@ -2,16 +2,14 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import {
   AlertTriangle,
   ArrowLeft,
   Bot,
   Check,
   Clock,
-  Copy,
   Loader2,
-  RefreshCw,
   Save,
   Send,
   Upload,
@@ -44,8 +42,48 @@ export function BlueprintEditor({ id, initial, initialDescription, lastBuild: in
   const [lastBuild, setLastBuild] = useState<BuildInfo | undefined>(initialBuild);
   const [building, setBuilding] = useState(false);
   const [buildError, setBuildError] = useState<{ text: string; errors: string[] } | null>(null);
-  const [copiedCode, setCopiedCode] = useState<string | null>(null);
-  const { health, check } = useBotHealth();
+  const [codeStatus, setCodeStatus] = useState<"unknown" | "checking" | "active" | "used" | "expired">("unknown");
+  const { health } = useBotHealth();
+
+  /* Cek keberadaan Build Code tiap 1 menit; berhenti saat kode tidak ada lagi. */
+  useEffect(() => {
+    const code = lastBuild?.buildCode;
+    if (!code) {
+      setCodeStatus("unknown");
+      return;
+    }
+
+    const expiresAt = lastBuild?.expiresAt ? new Date(lastBuild.expiresAt).getTime() : 0;
+    let stopped = false;
+    let timer: ReturnType<typeof setInterval> | undefined;
+
+    const checkStatus = async () => {
+      try {
+        const res = await fetch(`/api/bot/build-status?code=${encodeURIComponent(code)}`, { cache: "no-store" });
+        const data = (await res.json()) as { exists?: boolean };
+        if (stopped) return;
+
+        if (res.ok && data.exists === false) {
+          setCodeStatus(expiresAt && expiresAt < Date.now() ? "expired" : "used");
+          if (timer) clearInterval(timer);
+          return;
+        }
+
+        if (res.ok && data.exists === true) setCodeStatus("active");
+      } catch {
+        /* jaringan bermasalah: coba lagi pada interval berikutnya */
+      }
+    };
+
+    setCodeStatus("checking");
+    void checkStatus();
+    timer = setInterval(() => void checkStatus(), 60_000);
+
+    return () => {
+      stopped = true;
+      if (timer) clearInterval(timer);
+    };
+  }, [lastBuild?.buildCode, lastBuild?.expiresAt]);
 
   const stats = blueprintStats(blueprint);
   const dirty =
@@ -108,16 +146,6 @@ export function BlueprintEditor({ id, initial, initialDescription, lastBuild: in
     }
   };
 
-  const copyCode = async (code: string) => {
-    try {
-      await navigator.clipboard.writeText(code);
-      setCopiedCode(code);
-      setTimeout(() => setCopiedCode(null), 1500);
-    } catch {
-      /* clipboard tidak tersedia */
-    }
-  };
-
   return (
     <div className="space-y-6">
       {/* Header */}
@@ -174,11 +202,6 @@ export function BlueprintEditor({ id, initial, initialDescription, lastBuild: in
           <Section
             title="Kirim ke bot"
             subtitle="Blueprint disimpan, divalidasi, lalu dibuatkan build code oleh API bot."
-            actions={
-              <button type="button" onClick={() => void check()} className={cn(buttonGhost, "h-7 w-7 px-0")} title="Cek koneksi API bot">
-                <RefreshCw className="h-3.5 w-3.5" />
-              </button>
-            }
           >
             <div className="flex flex-wrap items-center gap-2">
               <BotHealthBadge health={health} />
@@ -215,35 +238,38 @@ export function BlueprintEditor({ id, initial, initialDescription, lastBuild: in
                   <span>Build code</span>
                   <span className="inline-flex items-center gap-1">
                     <Clock className="h-3 w-3" />
-                    {new Date(lastBuild.expiresAt).getTime() < Date.now()
-                      ? "kedaluwarsa"
-                      : `berlaku sampai ${formatTime(lastBuild.expiresAt)}`}
+                    {codeStatus === "used" ? (
+                      <span className="text-dc-red">kode tersebut sudah terpakai</span>
+                    ) : codeStatus === "expired" || new Date(lastBuild.expiresAt).getTime() < Date.now() ? (
+                      "kedaluwarsa"
+                    ) : (
+                      `berlaku sampai ${formatTime(lastBuild.expiresAt)}`
+                    )}
                   </span>
                 </div>
                 <div className="mt-1.5 flex items-center gap-2">
-                  <code className="font-mono text-[20px] font-semibold tracking-[0.04em] text-ink-100">
+                  <code
+                    className={cn(
+                      "font-mono text-[20px] font-semibold tracking-[0.04em]",
+                      codeStatus === "used" ? "text-ink-400 line-through" : "text-ink-100",
+                    )}
+                  >
                     {lastBuild.buildCode}
                   </code>
-                  <button
-                    type="button"
-                    onClick={() => void copyCode(lastBuild.buildCode)}
-                    className={cn(buttonGhost, "h-7 w-7 px-0")}
-                    title="Salin build code"
-                  >
-                    {copiedCode === lastBuild.buildCode ? (
-                      <Check className="h-3.5 w-3.5 text-dc-green" />
-                    ) : (
-                      <Copy className="h-3.5 w-3.5" />
-                    )}
-                  </button>
                 </div>
-                <p className="mt-2 text-[12px] leading-relaxed text-ink-300">
-                  Buka Discord, lalu jalankan{" "}
-                  <code className="rounded bg-white/8 px-1 py-0.5 font-mono text-[11px] text-ink-100">
-                    /setup {lastBuild.buildCode}
-                  </code>{" "}
-                  di server tujuan.
-                </p>
+                {codeStatus === "used" ? (
+                  <p className="mt-2 text-[12px] leading-relaxed text-ink-400">
+                    Kode ini sudah dipakai di Discord, jadi tidak bisa dipakai lagi.
+                  </p>
+                ) : (
+                  <p className="mt-2 text-[12px] leading-relaxed text-ink-300">
+                    Buka Discord, lalu jalankan{" "}
+                    <code className="rounded bg-white/8 px-1 py-0.5 font-mono text-[11px] text-ink-100">
+                      /setup {lastBuild.buildCode}
+                    </code>{" "}
+                    di server tujuan.
+                  </p>
+                )}
                 {lastBuild.warnings && lastBuild.warnings.length > 0 && (
                   <ul className="mt-2 space-y-0.5 border-t border-white/8 pt-2 text-[11px] leading-relaxed text-ink-400">
                     {lastBuild.warnings.map((w, i) => (
