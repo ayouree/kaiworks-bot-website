@@ -16,6 +16,11 @@
   --color-blurple: #5865f2;
   --color-blurple-strong: #4752c4;
 
+  /* Aksen panel */
+  --color-gold-300: #e8c98a;
+  --color-gold-400: #d6a756;
+  --color-gold-500: #b98a3e;
+
   /* Palet pratinjau Discord */
   --color-dc-darkest: #1e1f22;
   --color-dc-darker: #2b2d31;
@@ -29,6 +34,7 @@
 
   --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
   --font-mono: var(--font-geist-mono), ui-monospace, "Cascadia Code", Consolas, monospace;
+  --font-display: var(--font-instrument-serif), Georgia, "Times New Roman", serif;
 
   --radius-card: 12px;
   --radius-panel: 16px;

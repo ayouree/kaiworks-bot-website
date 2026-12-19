@@ -1,0 +1,44 @@
+{
+  "common": {
+    "loading": "Loading...",
+    "error": "Something went wrong.",
+    "retry": "Retry"
+  },
+  "nav": {
+    "dashboard": "Dashboard",
+    "overview": "Overview",
+    "blueprint": "Blueprint Studio",
+    "logout": "Log out"
+  },
+  "dashboard": {
+    "title": "Your servers",
+    "subtitle": "Pick a server to start configuring KaiWorks.",
+    "manage": "Manage",
+    "invite": "Invite bot",
+    "empty": "You have no servers you can manage.",
+    "noBot": "The bot is not in this server yet.",
+    "sessionExpired": "Your Discord session expired.",
+    "sessionMissing": "Discord session not found. Please log in again.",
+    "relogin": "Log in again",
+    "memberCount": "{count} members",
+    "botOnline": "bot online",
+    "statusUnknown": "status unavailable",
+    "botStatusUnavailable": "Bot status is unavailable right now.",
+    "retry": "Retry"
+  },
+  "overview": {
+    "subtitle": "An overview of your server.",
+    "apiDown": "Can't reach the bot right now.",
+    "retry": "Try again",
+    "member": "Members",
+    "channels": "Channels",
+    "roles": "Roles",
+    "categories": "Categories"
+  },
+  "login": {
+    "title": "Sign in to KaiWorks",
+    "subtitle": "Log in with Discord to manage the bot in servers you own.",
+    "expired": "Your Discord session expired. Log in again to continue.",
+    "button": "Login with Discord"
+  }
+}

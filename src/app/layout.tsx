@@ -1,29 +1,33 @@
-import type { Metadata } from "next";
-import { GeistMono } from "geist/font/mono";
-import { GeistSans } from "geist/font/sans";
-import { Brand } from "@/components/brand";
+import type {Metadata} from "next";
+import {GeistMono} from "geist/font/mono";
+import {GeistSans} from "geist/font/sans";
+import {Instrument_Serif} from "next/font/google";
+import {NextIntlClientProvider} from "next-intl";
+import {getLocale, getMessages} from "next-intl/server";
 import "./globals.css";
 
+const instrumentSerif = Instrument_Serif({
+  weight: "400",
+  subsets: ["latin"],
+  variable: "--font-instrument-serif",
+});
+
 export const metadata: Metadata = {
-  title: "KaiWorks Blueprint Studio",
-  description: "Rancang blueprint server Discord, pratinjau hasilnya, lalu bangun lewat bot KaiWorks.",
+  title: "KaiWorks",
+  description: "Control panel dan blueprint studio untuk KaiWorks Discord Bot.",
 };
 
-export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
+export default async function RootLayout({children}: Readonly<{children: React.ReactNode}>) {
+  const locale = await getLocale();
+  const messages = await getMessages();
+
   return (
-    <html lang="id" className={`${GeistSans.variable} ${GeistMono.variable}`}>
+    <html
+      lang={locale}
+      className={`${GeistSans.variable} ${GeistMono.variable} ${instrumentSerif.variable}`}
+    >
       <body className="min-h-dvh bg-ink-900 text-ink-100 antialiased">
-        <header className="sticky top-0 z-40 border-b border-white/8 bg-ink-900/90 backdrop-blur">
-          <div className="mx-auto flex h-14 max-w-[1440px] items-center px-5 sm:px-8">
-            <Brand />
-          </div>
-        </header>
-        <main className="animate-rise mx-auto w-full max-w-[1440px] px-5 py-8 sm:px-8">{children}</main>
-        <footer className="mx-auto max-w-[1440px] px-5 pb-8 sm:px-8">
-          <div className="border-t border-white/8 pt-4 font-mono text-[11px] text-ink-400">
-            KaiWorks Discord Bot • Created By K4X
-          </div>
-        </footer>
+        <NextIntlClientProvider messages={messages}>{children}</NextIntlClientProvider>
       </body>
     </html>
   );

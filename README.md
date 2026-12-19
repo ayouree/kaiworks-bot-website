@@ -1,18 +1,19 @@
-# KaiWorks Blueprint Studio
+# KaiWorks Control Panel
 
-Website untuk merancang **blueprint server Discord**, mempratinjau hasilnya, lalu mengirimkannya ke **KaiWorks Bot** untuk dibangun otomatis.
+Website untuk mengelola **KaiWorks Discord Bot** dari browser: login Discord, pilih server, lalu atur bot. Di dalamnya juga ada **Blueprint Studio** untuk merancang blueprint server Discord, mempratinjau hasilnya, dan mengirimkannya ke bot untuk dibangun otomatis.
 
-Dibuat dengan Next.js 15 (App Router), TypeScript, Tailwind CSS 4, dan zod.
+Dibuat dengan Next.js 15 (App Router), TypeScript, Tailwind CSS 4, Auth.js (Discord OAuth), next-intl (ID/EN), dan zod.
 
 ## Fitur
 
+- **Dashboard multi-server**: login Discord, daftar server yang boleh dikelola (`Manage Guild`), status bot per server.
 - **Editor visual** role, kategori, channel teks/suara, dan izin khusus per role per channel.
 - **Pratinjau ala Discord** (sidebar channel, chat, voice, daftar anggota) + tab daftar role + tab JSON.
 - **Generator AI** yang memakai panduan `prompt.md` milik bot (`prompts/kaiworks-blueprint.md`), lewat API OpenAI-compatible (default: router BangunWeb).
 - **Validasi persis aturan bot** sebelum dikirim: skema v1, batas jumlah, referensi role, konflik allow/deny, dan safety (maks. 3 role berizin sensitif).
 - **Kirim ke bot**: memanggil `POST /api/build` milik bot → dapat `buildCode` → jalankan `/setup <kode>` di Discord.
 - **Template siap pakai**: gaming, belajar, startup, kreator, komunitas umum.
-- Catatan build code terakhir tersimpan di dashboard.
+- **Bahasa ID/EN** bisa diganti dari topbar.
 - **Penyimpanan fleksibel**: file JSON (lokal), Postgres (`DATABASE_URL`), atau Redis (`REDIS_URL`).
 
 ## Menjalankan
@@ -25,16 +26,26 @@ Salin `.env.example` menjadi `.env.local`, lalu isi:
 
 | Variabel      | Wajib | Keterangan                                                                 |
 | ------------- | ----- | -------------------------------------------------------------------------- |
+| `DISCORD_CLIENT_ID` | ya | Client ID aplikasi Discord (Developer Portal).                         |
+| `DISCORD_CLIENT_SECRET` | ya | Client Secret aplikasi Discord.                                     |
+| `AUTH_SECRET` | ya | Secret acak untuk Auth.js (`npx auth secret` atau string acak panjang).      |
+| `AUTH_URL` | ya | URL website, mis. `http://localhost:3001` / `https://kaiworks.my.id`.        |
 | `AI_BASE_URL` | tidak | Endpoint OpenAI-compatible. Default `https://router.bangunweb.com/v1`.      |
 | `AI_API_KEY`  | tidak | Kunci AI. Tanpa ini, AI memakai template terdekat sebagai fallback.         |
 | `AI_MODEL`    | tidak | Default `bw-swift`.                                                          |
 | `BOT_API_URL` | ya    | Alamat Express API bot. Default `http://localhost:3000`.                     |
 | `BOT_API_TOKEN` | ya  | Token ke API bot. Harus sama dengan `API_AUTH_TOKEN` di `.env` bot.          |
-| `APP_USERNAME` | tidak | Username Basic Auth. Default `kaiworks`.                                    |
-| `APP_PASSWORD` | tidak | Jika diisi, seluruh website meminta HTTP Basic Auth (disarankan saat publik). |
 | `DATA_DIR`    | tidak | Lokasi penyimpanan JSON. Default `./data`.                                   |
 | `DATABASE_URL` | tidak | Connection string Postgres. Jika diisi, penyimpanan memakai Postgres.      |
 | `REDIS_URL`   | tidak | Connection string Redis (mis. `redis://127.0.0.1:6379`). Jika diisi, penyimpanan memakai Redis. |
+
+Untuk login Discord, buat aplikasi di [Discord Developer Portal](https://discord.com/developers/applications) → OAuth2 → Redirect URL:
+
+```
+http://localhost:3001/api/auth/callback/discord
+```
+
+(untuk production: `https://kaiworks.my.id/api/auth/callback/discord`)
 
 Jalankan API bot dari repo `kaiworks-bot-discord`, lalu:
 
@@ -89,20 +100,25 @@ Batas yang divalidasi: maks. 25 role, 30 kategori, 50 channel/kategori, 100 chan
 
 ```
 prompts/kaiworks-blueprint.md     Panduan AI (salinan prompt.md bot)
-src/app/page.tsx                  Dashboard
-src/app/blueprints/[id]/page.tsx   Editor + pratinjau
-src/app/api/blueprints/           CRUD blueprint (penyimpanan JSON)
+src/app/(studio)/page.tsx          Dashboard Blueprint Studio
+src/app/(studio)/blueprints/[id]/page.tsx   Editor + pratinjau
+src/app/dashboard/                Panel: server list & overview per server
+src/app/login/                    Halaman login Discord
+src/app/api/auth/                 Auth.js (Discord OAuth)
+src/app/api/blueprints/           CRUD blueprint (penyimpanan JSON/Postgres/Redis)
 src/app/api/ai/generate/          Generator AI
 src/app/api/bot/build/            Proxy ke POST /api/build milik bot
 src/app/api/bot/health/           Cek koneksi API bot
-src/components/                   Editor, pratinjau Discord, dashboard
+src/auth.ts                       Konfigurasi Auth.js (Discord)
+src/i18n/                         Konfigurasi next-intl (ID/EN)
+messages/                         Terjemahan id.json & en.json
+src/components/                   Editor, pratinjau Discord, dashboard, app shell
 src/lib/blueprint.ts              Skema, normalisasi, validasi format bot
+src/lib/discord.ts                Fetch guild user + cek Manage Guild
+src/lib/bot.ts                    Client ke API bot
 src/lib/templates.ts              Template blueprint
 src/lib/store.ts                  Pemilih penyimpanan (file/PostgreSQL/Redis)
-src/lib/store-file.ts             Penyimpanan file JSON (default, lokal)
-src/lib/store-postgres.ts         Penyimpanan Postgres (aktif bila `DATABASE_URL` diisi)
-src/lib/store-redis.ts            Penyimpanan Redis (aktif bila `REDIS_URL` diisi)
-src/middleware.ts                 Proteksi opsional HTTP Basic Auth
+src/middleware.ts                 Proteksi halaman dashboard & API
 ```
 
 Panduan AI disalin dari repo bot. Bila `prompt.md` bot diperbarui, salin ulang ke `prompts/kaiworks-blueprint.md`.
@@ -123,8 +139,10 @@ Vercel tidak punya filesystem permanen, jadi blueprint disimpan di **Postgres** 
    | `DATABASE_URL` atau `REDIS_URL` | connection string Postgres / Redis (sesuatu yang harus diisi) |
    | `BOT_API_URL` | alamat API bot yang **bisa dijangkau dari internet** |
    | `BOT_API_TOKEN` | sama dengan `API_AUTH_TOKEN` di `.env` bot |
+   | `DISCORD_CLIENT_ID`, `DISCORD_CLIENT_SECRET` | OAuth2 aplikasi Discord |
+   | `AUTH_SECRET` | secret acak untuk Auth.js |
+   | `AUTH_URL` | `https://kaiworks.my.id` |
    | `AI_BASE_URL`, `AI_API_KEY`, `AI_MODEL` | konfigurasi AI |
-   | `APP_PASSWORD` | opsional, proteksi Basic Auth |
 
 4. Deploy. Semua halaman dinamis, jadi tidak ada data yang diakses saat build.
 
@@ -147,8 +165,8 @@ Catatan deploy:
 
 - Blueprint disimpan di volume `blueprint-data` (`/app/data`), tetap aman saat container diganti.
 - Di dalam container, `BOT_API_URL` biasanya `http://host.docker.internal:3000` bila API bot ada di host yang sama.
-- Isi `APP_PASSWORD` jika website bisa diakses publik, dan selalu lewat HTTPS/reverse proxy (Basic Auth mengirim sandi hanya terenkode, bukan terenkripsi).
-- Jangan membuka API bot ke internet publik; website memanggilnya dari sisi server.
+- Login memakai Discord OAuth; daftarkan callback URL yang sesuai domain (HTTPS) di Developer Portal.
+- Jangan membuka API bot ke internet publik tanpa `API_AUTH_TOKEN`; website memanggilnya dari sisi server.
 
 ### Tanpa Docker
 
@@ -168,5 +186,5 @@ Pastikan folder `data/` dapat ditulis (tanpa `DATABASE_URL`) dan folder `prompts
 ## Catatan produksi
 
 - Penyimpanan: Redis bila `REDIS_URL` diatur, lalu Postgres bila `DATABASE_URL` diatur, selain itu file JSON di `data/` (di-gitignore).
-- API bot memakai autentikasi shared secret (`Authorization: Bearer <API_AUTH_TOKEN>`) yang dikirim dari sisi server website. Website sendiri tanpa login kecuali `APP_PASSWORD` diisi.
+- API bot memakai autentikasi shared secret (`Authorization: Bearer <API_AUTH_TOKEN>`) yang dikirim dari sisi server website. Website memakai login Discord OAuth; akses per server dicek lewat permission `Manage Guild`.
 - `.env`, `.env.local`, dan token bot berisi rahasia dan tidak boleh di-commit.
