@@ -11,8 +11,10 @@ services:
       AI_BASE_URL: ${AI_BASE_URL:-https://router.bangunweb.com/v1}
       AI_API_KEY: ${AI_API_KEY:-}
       AI_MODEL: ${AI_MODEL:-bw-swift}
-      APP_USERNAME: ${APP_USERNAME:-kaiworks}
-      APP_PASSWORD: ${APP_PASSWORD:-}
+      DISCORD_CLIENT_ID: ${DISCORD_CLIENT_ID:-}
+      DISCORD_CLIENT_SECRET: ${DISCORD_CLIENT_SECRET:-}
+      AUTH_SECRET: ${AUTH_SECRET:-}
+      AUTH_URL: ${AUTH_URL:-http://localhost:3001}
     extra_hosts:
       # Agar host.docker.internal bisa dipakai di Linux juga.
       - "host.docker.internal:host-gateway"

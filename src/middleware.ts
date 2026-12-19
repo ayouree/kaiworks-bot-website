@@ -1,10 +1,13 @@
 import {NextResponse} from "next/server";
 import {auth} from "@/auth";
+import {isProtectedPath} from "@/lib/route-guard";
 
 export default auth((req) => {
   const {pathname} = req.nextUrl;
 
   if (pathname.startsWith("/api/auth")) return;
+
+  if (!isProtectedPath(pathname)) return;
 
   if (req.auth) return;
 
@@ -19,5 +22,5 @@ export default auth((req) => {
 });
 
 export const config = {
-  matcher: ["/dashboard/:path*", "/api/:path*"],
+  matcher: ["/", "/dashboard/:path*", "/blueprints/:path*", "/api/:path*"],
 };

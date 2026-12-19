@@ -2,6 +2,7 @@ import Link from "next/link";
 import type {ReactNode} from "react";
 import {LayoutDashboard, Palette} from "lucide-react";
 import {useTranslations} from "next-intl";
+import {signOut} from "@/auth";
 import {Brand} from "@/components/brand";
 import {LanguageSwitcher} from "@/components/language-switcher";
 
@@ -53,6 +54,19 @@ export function AppShell({
                 <img src={user.image} alt="" className="h-7 w-7 rounded-full" />
               ) : null}
               <span className="hidden text-[12px] text-ink-300 sm:inline">{user.name}</span>
+              <form
+                action={async () => {
+                  "use server";
+                  await signOut({redirectTo: "/login"});
+                }}
+              >
+                <button
+                  type="submit"
+                  className="rounded-md border border-white/8 px-2 py-1 text-[11px] text-ink-300 transition-colors hover:bg-white/5 hover:text-ink-100"
+                >
+                  {t("logout")}
+                </button>
+              </form>
             </div>
           </div>
         </header>

@@ -5,11 +5,15 @@ import {guildIconUrl, type ServerSummary} from "@/lib/discord";
 export function ServerCard({
   server,
   clientId,
+  subtitle,
+  botStatusUnknown,
   labels,
 }: {
   server: ServerSummary;
   clientId: string;
-  labels: {manage: string; invite: string; noBot: string};
+  subtitle: string;
+  botStatusUnknown: boolean;
+  labels: {manage: string; invite: string; statusUnknown: string};
 }) {
   const icon = guildIconUrl(server);
 
@@ -30,16 +34,14 @@ export function ServerCard({
 
       <div className="min-w-0 flex-1">
         <h3 className="truncate text-sm font-medium text-ink-100">{server.name}</h3>
-        <p className="mt-0.5 font-mono text-[11px] text-ink-400">
-          {server.botPresent
-            ? server.memberCount !== null
-              ? `${server.memberCount} member`
-              : "bot online"
-            : labels.noBot}
-        </p>
+        <p className="mt-0.5 font-mono text-[11px] text-ink-400">{subtitle}</p>
       </div>
 
-      {server.botPresent ? (
+      {botStatusUnknown ? (
+        <span className="inline-flex h-8 items-center rounded-lg border border-white/8 px-3 text-[12px] text-ink-400">
+          {labels.statusUnknown}
+        </span>
+      ) : server.botPresent ? (
         <Link
           href={`/dashboard/${server.id}`}
           className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-gold-400/30 bg-gold-400/10 px-3 text-[12px] font-medium text-gold-300 transition-colors hover:bg-gold-400/15"

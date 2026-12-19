@@ -19,7 +19,12 @@
     "noBot": "The bot is not in this server yet.",
     "sessionExpired": "Your Discord session expired.",
     "sessionMissing": "Discord session not found. Please log in again.",
-    "relogin": "Log in again"
+    "relogin": "Log in again",
+    "memberCount": "{count} members",
+    "botOnline": "bot online",
+    "statusUnknown": "status unavailable",
+    "botStatusUnavailable": "Bot status is unavailable right now.",
+    "retry": "Retry"
   },
   "overview": {
     "subtitle": "An overview of your server.",

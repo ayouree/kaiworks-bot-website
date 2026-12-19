@@ -1,5 +1,6 @@
 import NextAuth from "next-auth";
 import Discord from "next-auth/providers/discord";
+import {toPublicSession} from "@/lib/session";
 
 export const {handlers, signIn, signOut, auth} = NextAuth({
   providers: [
@@ -16,11 +17,8 @@ export const {handlers, signIn, signOut, auth} = NextAuth({
       return token;
     },
     async session({session, token}) {
-      // accessToken hanya boleh dipakai di server; jangan pernah
-      // dikirim ke client component.
-      session.discordId = token.discordId as string;
-      session.accessToken = token.accessToken as string;
-      return session;
+      // Access token tetap di JWT (server-only).
+      return toPublicSession(session, token);
     },
   },
 });

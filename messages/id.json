@@ -19,7 +19,12 @@
     "noBot": "Bot belum ada di server ini.",
     "sessionExpired": "Sesi Discord sudah kedaluwarsa.",
     "sessionMissing": "Sesi Discord tidak ditemukan. Login ulang.",
-    "relogin": "Login ulang"
+    "relogin": "Login ulang",
+    "memberCount": "{count} member",
+    "botOnline": "bot online",
+    "statusUnknown": "status tidak tersedia",
+    "botStatusUnavailable": "Status bot tidak tersedia saat ini.",
+    "retry": "Coba lagi"
   },
   "overview": {
     "subtitle": "Ringkasan server kamu.",
